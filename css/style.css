@@ -1,0 +1,355 @@
+/* Layout: header, licence plate, input panel. Everything on the plate is sized in cqw,
+   a percentage of the plate's width, so it scales together with the plate. */
+@font-face {
+  font-family: Roboto;
+  src: url(../fonts/roboto-v30-latin-regular.woff2) format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --sky: #2f4f8f;
+  --panel: rgb(14 22 44 / 0.78);
+  --text: #fff;
+  --muted: #c9d3ea;
+  --accent: #64b5f6;
+  --good: #9be7a8;
+  --bad: #ffb4ab;
+  --gutter: clamp(16px, 4vw, 48px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  font: 400 1rem/1.4 Roboto, system-ui, sans-serif;
+  background: var(--sky);
+}
+
+/* A separate layer, because iOS does not support background-attachment: fixed */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(12 24 60 / 0.5), rgb(12 24 60 / 0.1) 30%),
+    url(../images/background.jpg) 42% center / cover no-repeat;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px var(--gutter);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+h1,
+.streak {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.streak span {
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  /* 1250px as in the original; on short screens the height limits the width */
+  max-width: calc(max(300px, min(1250px, 185vh)) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 8px var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 3vh, 30px);
+}
+
+/* ---- Licence plate ---- */
+
+.plate {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 2700.64 / 625.54;
+  background: url(../graphics/numberplate.svg) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.35));
+}
+
+.plate-text {
+  position: absolute;
+  inset: 0 1.5% 0 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.4cqw;
+  user-select: none;
+}
+
+.plate-text .part {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+}
+
+.plate-text img {
+  display: block;
+  flex: none;
+  height: 12.8cqw;
+  width: auto;
+}
+
+.plate.new .plate-text {
+  animation: appear 0.25s ease-out;
+}
+
+.plate.wrong {
+  animation: shake 0.35s ease-in-out;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateX(2cqw); }
+}
+
+@keyframes shake {
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* ---- Input panel ---- */
+
+.panel {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  background: var(--panel);
+  border-radius: 6px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+input {
+  display: block;
+  width: 100%;
+  height: 72px;
+  padding: 26px 0 4px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 1.75rem; /* never below 16px, or iOS zooms in while typing */
+}
+
+label {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  color: var(--text);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  transform-origin: left top;
+  transition: transform 0.2s ease, color 0.2s ease;
+  cursor: text;
+  white-space: nowrap;
+}
+
+input:focus ~ label,
+input:not(:placeholder-shown) ~ label {
+  transform: translateY(-20px) scale(0.57);
+}
+
+input:focus ~ label {
+  color: var(--accent);
+}
+
+.bar {
+  height: 3px;
+  background: linear-gradient(var(--accent), var(--accent)) left / 0 100% no-repeat #fff;
+  transition: background-size 0.3s ease;
+}
+
+input:focus ~ .bar {
+  background-size: 100% 100%;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  min-width: 76px;
+  padding: 8px 6px 6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 4px;
+  filter: invert(1);
+}
+
+button:active {
+  background: rgb(255 255 255 / 0.24);
+}
+
+@media (hover: hover) {
+  button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Once a plate is solved or revealed, the only way is on */
+.done #check,
+.done #solution {
+  opacity: 0.4;
+}
+
+.done #skip {
+  background: rgb(100 181 246 / 0.3);
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 12px 0 2px;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.message.good { color: var(--good); }
+.message.bad { color: var(--bad); }
+
+.keys {
+  display: none;
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
+}
+
+kbd {
+  margin-left: 14px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font: inherit;
+  text-shadow: none;
+  background: var(--panel);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-height: 560px) {
+  .keys { display: block; }
+}
+
+/* ---- Phone, portrait: everything at the top, to fit above the keyboard ---- */
+
+@media (max-width: 640px) {
+  main {
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  input {
+    height: 58px;
+    padding-top: 22px;
+    font-size: 1.375rem;
+  }
+
+  label {
+    top: 17px;
+    font-size: 1.375rem;
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    transform: translateY(-15px) scale(0.62);
+  }
+
+  .buttons button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .message {
+    margin-top: 8px;
+    min-height: 2.8em;
+    font-size: 1.0625rem;
+  }
+}
+
+/* ---- Phone, landscape: little height ---- */
+
+@media (max-height: 480px) and (min-width: 641px) {
+  header { padding-block: 6px; }
+  main { gap: 8px; padding-block: 0 8px; }
+  .panel { padding-block: 4px; }
+  input { height: 56px; padding-top: 20px; font-size: 1.375rem; }
+  label { top: 16px; font-size: 1.375rem; }
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label { transform: translateY(-14px) scale(0.62); }
+  button { padding-block: 4px; }
+  button img { width: 28px; height: 28px; margin-bottom: 2px; }
+  .message { margin: 4px 0 0; font-size: 1.0625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

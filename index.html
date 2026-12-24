@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KennzeichenGuessr</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Zu welchem Bezirk gehört das Kennzeichen? Ein Ratespiel mit allen österreichischen Bezirken.">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#2f4f8f">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>KennzeichenGuessr</h1>
+    <p class="streak">Serie <span id="streak">0</span></p>
+  </header>
+
+  <main>
+    <div class="plate" id="plate" role="img" aria-label="Kennzeichen">
+      <div class="plate-text" id="plateText"></div>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <div class="field">
+          <input type="text" id="name" placeholder=" " maxlength="60" autocomplete="off"
+            autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+          <label for="name">Bezirk eingeben</label>
+          <div class="bar"></div>
+        </div>
+        <div class="buttons">
+          <button type="button" id="check"><img src="graphics/buttons/check.svg" alt="">Prüfen</button>
+          <button type="button" id="solution"><img src="graphics/buttons/question.svg" alt="">Lösung</button>
+          <button type="button" id="skip"><img src="graphics/buttons/skip.svg" alt="">Weiter</button>
+        </div>
+      </div>
+      <p id="message" class="message" role="status"></p>
+    </div>
+
+    <p class="keys"><kbd>Enter</kbd> prüfen <kbd>Q</kbd> Lösung <kbd>→</kbd> weiter</p>
+  </main>
+
+  <script src="js/districts.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
